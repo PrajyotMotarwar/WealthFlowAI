@@ -1,0 +1,30 @@
+# Node.js
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Python
+__pycache__/
+venv/
+.venv/
+*.pyc
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
