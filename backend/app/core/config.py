@@ -1,7 +1,9 @@
+```python
 from decimal import Decimal
 from functools import lru_cache
 from typing import List
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,7 +31,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # LLM
-    LLM_PROVIDER: str = "ollama"  # "gemini" or "ollama"
+    LLM_PROVIDER: str = "ollama"
     GOOGLE_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.0-flash"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
@@ -47,9 +49,30 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        return [
+            o.strip()
+            for o in self.CORS_ORIGINS.split(",")
+            if o.strip()
+        ]
+
+    @model_validator(mode="after")
+    def validate_production_settings(self):
+        if self.APP_ENV.lower() == "production":
+            if "localhost" in self.DATABASE_URL or "127.0.0.1" in self.DATABASE_URL:
+                raise ValueError(
+                    "Production DATABASE_URL cannot point to localhost. "
+                    "Configure your Render PostgreSQL Internal Database URL."
+                )
+
+            if self.SECRET_KEY == "dev-secret-key-change-in-local-env":
+                raise ValueError(
+                    "Change SECRET_KEY in production."
+                )
+
+        return self
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+```
