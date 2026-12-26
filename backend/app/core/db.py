@@ -1,4 +1,3 @@
-```python
 from collections.abc import Generator
 
 from sqlalchemy import create_engine, text
@@ -58,4 +57,3 @@ def init_db() -> None:
             )
 
     Base.metadata.create_all(bind=engine)
-```
